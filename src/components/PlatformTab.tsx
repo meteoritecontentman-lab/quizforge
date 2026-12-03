@@ -1,6 +1,6 @@
 import type { BotEngine, EngineSnapshot } from '../core/botEngine';
 import type { PlatformAdapter } from '../platforms/base';
-import type { AppSettings, BotConfig, LagConfig } from '../types';
+import type { AppSettings, BotConfig, Capabilities, LagConfig, PlatformId } from '../types';
 import type { ToastKind } from '../hooks/useToasts';
 import { AnswerPanel } from './AnswerPanel';
 import { BotterPanel } from './BotterPanel';
@@ -25,9 +25,25 @@ interface Props {
   setPacketLogging: (on: boolean) => void;
 }
 
-function Cap({ on, label }: { on: boolean; label: string }) {
-  return <span className={`cap ${on ? 'cap-on' : 'cap-off'}`}>{label}</span>;
-}
+const TAGLINES: Record<PlatformId, string> = {
+  kahoot: 'Join a game, pull live answers and manage your bots.',
+  blooket: 'Join a game, manage bots and write score or blook values.',
+  quizlet: 'Scrape real term pairs from a numeric Quizlet set or set URL.',
+  gimkit: 'Join a Blueboat room, follow the questions and submit answers.',
+  quizizz: 'Extract question keys and manage a Quizizz session.',
+  nearpod: 'Join a live lesson and manage participant sessions.',
+  mentimeter: 'Submit audience responses to a Mentimeter vote id.',
+};
+
+const FEATURES: { key: keyof Capabilities; label: string }[] = [
+  { key: 'extract', label: 'Answers' },
+  { key: 'join', label: 'Bots' },
+  { key: 'autoAnswer', label: 'Auto answer' },
+  { key: 'manualAnswer', label: 'Manual answer' },
+  { key: 'lag', label: 'Lag machine' },
+  { key: 'cosmetic', label: 'Cosmetics' },
+  { key: 'scoreHack', label: 'Score' },
+];
 
 export function PlatformTab({
   engine,
@@ -44,8 +60,33 @@ export function PlatformTab({
   packetLogging,
   setPacketLogging,
 }: Props) {
+  const on = FEATURES.filter((f) => adapter.caps[f.key]);
+  const off = FEATURES.filter((f) => !adapter.caps[f.key]);
+
   return (
     <div className="platform-tab">
+      <section className="hero">
+        <div className="hero-badge" style={{ background: adapter.color }}>
+          {adapter.name.slice(0, 1)}
+        </div>
+        <div className="hero-copy">
+          <h1>{adapter.name}</h1>
+          <p>{TAGLINES[adapter.id]}</p>
+        </div>
+      </section>
+
+      <div className="feature-chips">
+        {on.map((f) => (
+          <span key={f.key} className="feature-chip">
+            <span className="feature-check">✓</span>
+            {f.label}
+          </span>
+        ))}
+        {off.length > 0 && (
+          <span className="feature-off">Not available: {off.map((f) => f.label).join(', ')}</span>
+        )}
+      </div>
+
       <SessionBar
         engine={engine}
         snap={snap}
@@ -55,44 +96,34 @@ export function PlatformTab({
         notify={notify}
       />
 
-      <div className="primary-grid">
-        <AnswerPanel
-          engine={engine}
-          snap={snap}
-          adapter={adapter}
-          cfg={cfg}
-          setCfg={setCfg}
-          notify={notify}
-        />
-        <BotterPanel
-          engine={engine}
-          snap={snap}
-          adapter={adapter}
-          settings={settings}
-          cfg={cfg}
-          setCfg={setCfg}
-          pin={pin}
-          notify={notify}
-        />
-      </div>
+      <AnswerPanel
+        engine={engine}
+        snap={snap}
+        adapter={adapter}
+        cfg={cfg}
+        setCfg={setCfg}
+        notify={notify}
+      />
+
+      <BotterPanel
+        engine={engine}
+        snap={snap}
+        adapter={adapter}
+        settings={settings}
+        cfg={cfg}
+        setCfg={setCfg}
+        pin={pin}
+        notify={notify}
+      />
 
       <details className="more-tools">
         <summary>
           <span className="more-tools-title">More tools</span>
-          <span className="hint">Lag machine · utilities · protocol notes · session console</span>
+          <span className="hint">Lag machine · utilities · protocol notes · session log</span>
         </summary>
 
         <div className="protocol-note">
           <div className="protocol-text">{adapter.notes}</div>
-          <div className="caps">
-            <Cap on={adapter.caps.join} label="join" />
-            <Cap on={adapter.caps.extract} label="extract" />
-            <Cap on={adapter.caps.autoAnswer} label="auto-answer" />
-            <Cap on={adapter.caps.manualAnswer} label="manual" />
-            <Cap on={adapter.caps.lag} label="lag" />
-            <Cap on={adapter.caps.cosmetic} label="cosmetic" />
-            <Cap on={adapter.caps.scoreHack} label="score" />
-          </div>
         </div>
 
         <div className="tools-grid">

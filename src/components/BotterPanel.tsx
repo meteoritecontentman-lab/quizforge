@@ -36,8 +36,6 @@ const ANSWER_MODES: { value: AnswerMode; label: string }[] = [
   { value: 'custom', label: 'Custom distribution' },
 ];
 
-const STATUS_ORDER = ['joined', 'joining', 'answering', 'kicked', 'error', 'leaving', 'idle'] as const;
-
 function parseDistribution(text: string): { value: string; weight: number }[] {
   return text
     .split(/[\n,]+/)
@@ -194,29 +192,24 @@ export function BotterPanel({
         </div>
       )}
 
-      <div className="stat-row">
-        <div className="stat">
-          <span className="stat-value">{snap.bots.length}</span>
-          <span className="stat-label">spawned</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{joined}</span>
-          <span className="stat-label">live</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{totalAnswers}</span>
-          <span className="stat-label">answers</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{totalScore}</span>
-          <span className="stat-label">score seen</span>
-        </div>
-        <div className="stat stat-wide">
-          <span className="stat-value">
-            {STATUS_ORDER.filter((s) => counts[s]).map((s) => `${s}:${counts[s]}`).join(' · ') || '—'}
+      <div className="bot-summary">
+        <span>
+          <b>{snap.bots.length}</b> spawned
+        </span>
+        <span>
+          <b>{joined}</b> live
+        </span>
+        <span>
+          <b>{totalAnswers}</b> answers
+        </span>
+        <span>
+          <b>{totalScore}</b> score
+        </span>
+        {(counts.error ?? 0) + (counts.kicked ?? 0) > 0 && (
+          <span className="status-error">
+            {(counts.error ?? 0) + (counts.kicked ?? 0)} errors
           </span>
-          <span className="stat-label">status breakdown</span>
-        </div>
+        )}
       </div>
 
       <div className="form-grid">
@@ -240,12 +233,15 @@ export function BotterPanel({
               onChange={(e) => setCount(Number(e.target.value))}
             />
           </div>
-          <small className="hint">
-            The engine clamps every start to {HARD_BOT_LIMIT}. Raise the ceiling in Settings up to{' '}
-            {HARD_BOT_LIMIT}.
-          </small>
+          <small className="hint">Maximum {HARD_BOT_LIMIT} per start.</small>
         </label>
+      </div>
 
+      <details className="join-options">
+        <summary>
+          Join options <span className="hint">· names, timing, answers</span>
+        </summary>
+        <div className="form-grid">
         <label className="field">
           <span>Name mode</span>
           <select
@@ -361,7 +357,8 @@ export function BotterPanel({
             </small>
           </label>
         )}
-      </div>
+        </div>
+      </details>
 
       <div className="action-row">
         <button

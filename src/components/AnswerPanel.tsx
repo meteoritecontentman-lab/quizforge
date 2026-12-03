@@ -159,10 +159,7 @@ export function AnswerPanel({ engine, snap, adapter, cfg, setCfg, notify }: Prop
 
       <div className="q-list">
         {questions.length === 0 && (
-          <div className="empty">
-            Resolve a PIN above. Platforms that do not publish a key still stream questions to
-            joined bots when their protocol allows it.
-          </div>
+          <div className="empty">Answers will appear when the game starts.</div>
         )}
         {questions.map((q) => (
           <QuestionCard key={q.index} q={q} />

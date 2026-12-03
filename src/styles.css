@@ -275,9 +275,190 @@ kbd {
 .app-main {
   flex: 1 1 auto;
   width: 100%;
-  max-width: 1120px;
+  max-width: 860px;
   margin: 0 auto;
-  padding: 20px 20px 40px;
+  padding: 22px 20px 48px;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.hero-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #041018;
+  flex: 0 0 auto;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.18);
+}
+
+.hero-copy h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.8px;
+}
+
+.hero-copy p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.feature-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  background: rgba(34, 197, 94, 0.07);
+  color: #86efac;
+  font-size: 12.5px;
+}
+
+.feature-check {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.feature-off {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+/* ---------- control card ---------- */
+
+.control-card {
+  padding: 22px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.3px;
+}
+
+.card-sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.big-field {
+  margin-bottom: 12px;
+}
+
+.big-field > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.big-field input {
+  height: 52px;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background: #070d14;
+}
+
+.connect-btn {
+  width: 100%;
+  height: 46px;
+  font-size: 14px;
+}
+
+.link-chip {
+  text-decoration: none;
+}
+
+.platform-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.platform-tab .more-tools {
+  margin-top: 0;
+}
+
+.bot-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  margin: 2px 0 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.bot-summary b {
+  color: var(--text);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.join-options {
+  margin: 4px 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(9, 15, 22, 0.5);
+}
+
+.join-options > summary {
+  padding: 11px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.join-options > summary::-webkit-details-marker {
+  display: none;
+}
+
+.join-options > summary::before {
+  content: '▸';
+  margin-right: 8px;
+  color: var(--muted-2);
+}
+
+.join-options[open] > summary::before {
+  content: '▾';
+}
+
+.join-options .form-grid {
+  padding: 0 14px 14px;
+  margin: 0;
 }
 
 /* ---------- generic panel + controls ---------- */
@@ -286,7 +467,7 @@ kbd {
   background: linear-gradient(180deg, rgba(20, 29, 40, 0.82), rgba(13, 19, 27, 0.92));
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 20px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
 }
 
@@ -295,18 +476,18 @@ kbd {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .panel-title {
   margin: 0;
-  font-size: 15px;
-  letter-spacing: 0.2px;
+  font-size: 19px;
+  letter-spacing: -0.2px;
 }
 
 .panel-sub {
-  margin: 3px 0 0;
-  font-size: 12px;
+  margin: 4px 0 0;
+  font-size: 12.5px;
   color: var(--muted-2);
 }
 
@@ -1966,6 +2147,14 @@ select {
 }
 
 @media (max-width: 720px) {
+  .status-bar {
+    gap: 10px;
+    padding: 0 10px;
+  }
+
+  .status-bar .status-group:last-of-type {
+    display: none;
+  }
   .session-bar {
     grid-template-columns: minmax(0, 1fr);
   }

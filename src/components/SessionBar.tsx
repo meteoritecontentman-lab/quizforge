@@ -56,43 +56,44 @@ export function SessionBar({ engine, snap, adapter, pin, setPin, notify }: Props
     }
   };
 
+  const connection = snap.connected
+    ? 'Connected'
+    : snap.running
+      ? 'Joining'
+      : snap.bots.length > 0
+        ? 'Stopped'
+        : 'Disconnected';
+
   return (
-    <section className="panel session-bar">
-      <div className="session-id">
-        <span className="platform-dot" style={{ background: adapter.color }} />
+    <section className="panel control-card">
+      <div className="card-head">
         <div>
-          <span className="session-kicker">Active platform</span>
-          <h2>{adapter.name}</h2>
+          <h2 className="card-title">Control center</h2>
+          <p className="card-sub">Enter a game PIN or join code to start.</p>
         </div>
+        <span className={`pill ${snap.connected ? 'ok' : snap.running ? 'warn' : ''}`}>
+          {connection}
+        </span>
       </div>
 
-      <div className="pin-row">
-        <label className="pin-input">
-          <span className="sr-only">Game PIN</span>
-          <input
-            id="pin-input"
-            value={pin}
-            placeholder={`${adapter.name} PIN / join code`}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(e) => setPin(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void resolve();
-            }}
-          />
-        </label>
-        <button type="button" className="btn primary" onClick={() => void resolve()} disabled={busy}>
-          {busy ? 'Loading…' : 'Load game'}
-        </button>
-        <a
-          className="btn ghost"
-          href={JOIN_LINKS[adapter.id]}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          Open join page ↗
-        </a>
-      </div>
+      <label className="field big-field">
+        <span>Game PIN or join code</span>
+        <input
+          id="pin-input"
+          value={pin}
+          placeholder={`${adapter.name} PIN`}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) => setPin(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void resolve();
+          }}
+        />
+      </label>
+
+      <button type="button" className="btn primary connect-btn" onClick={() => void resolve()} disabled={busy}>
+        {busy ? 'Connecting…' : 'Connect to game'}
+      </button>
 
       <div className="session-meta">
         {snap.game ? (
@@ -111,7 +112,14 @@ export function SessionBar({ engine, snap, adapter, pin, setPin, notify }: Props
         <span className={`chip ${snap.connected ? 'ok' : ''}`}>
           {snap.bots.filter((b) => b.status === 'joined' || b.status === 'answering').length} live
         </span>
-        <span className="chip mono">{adapter.origin.replace(/^https?:\/\//, '')}</span>
+        <a
+          className="chip mono link-chip"
+          href={JOIN_LINKS[adapter.id]}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          Open join page ↗
+        </a>
       </div>
 
       {platformRecent.length > 0 && (
