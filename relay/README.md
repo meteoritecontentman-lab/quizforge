@@ -1,5 +1,7 @@
 # QuizForge relay (optional, one-time deploy)
 
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/meteoritecontentman-lab/quizforge/tree/main/relay)
+
 GitHub Pages is static, so the browser talks to quiz APIs directly. Those APIs
 do not send CORS headers, and Kahoot does not expose `x-kahoot-session-token` to
 a third-party origin. This Worker fixes both, and it proxies the WebSocket
@@ -8,6 +10,11 @@ upgrade for Kahoot and Gimkit.
 It is only a transport: it does not store data, join games or answer questions.
 
 ## Deploy
+
+**One click:** use the Deploy to Cloudflare button above, authorize, and copy the
+`*.workers.dev` URL it gives you.
+
+**CLI:**
 
 ```bash
 cd relay
