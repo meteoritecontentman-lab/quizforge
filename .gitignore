@@ -6,3 +6,5 @@ dist
 .vite
 dist-ssr
 *.log
+
+relay/.wrangler
