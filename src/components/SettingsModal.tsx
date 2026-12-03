@@ -12,8 +12,51 @@ interface Props {
 
 export function SettingsModal({ settings, onSave, onClose, notify }: Props) {
   const [draft, setDraft] = useState<AppSettings>({ ...settings });
+  const [testing, setTesting] = useState(false);
 
   const patch = (p: Partial<AppSettings>) => setDraft((d) => ({ ...d, ...p }));
+
+  const testProxy = async () => {
+    const p = draft.corsProxy.trim();
+    if (!p) {
+      notify('Enter a relay/proxy URL first.', 'warn');
+      return;
+    }
+    const target = 'https://hub.nearpod.com/session/valid_pin';
+    const url = p.includes('{url}')
+      ? p.replace('{url}', encodeURIComponent(target))
+      : `${p.replace(/\/+$/, '')}/${target}`;
+    setTesting(true);
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          npversion: '8.4.1',
+          subtype: 'html',
+          'real-subtype': 'web-client',
+        },
+        body: 'pincode=ZZZZZ&language=en',
+        credentials: 'include',
+      });
+      const text = await res.text();
+      let json: { error_code?: number } | null = null;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        /* not JSON */
+      }
+      if (json && typeof json.error_code === 'number') {
+        notify('Proxy works: Nearpod responded through it.', 'success');
+      } else {
+        notify(`Proxy responded (${res.status}) but not with the expected JSON.`, 'warn');
+      }
+    } catch (err) {
+      notify(`Proxy test failed: ${(err as Error).message}`, 'error');
+    } finally {
+      setTesting(false);
+    }
+  };
 
   const save = () => {
     const joinMin = Math.max(0, Math.floor(Number(draft.defaultJoinDelayMin) || 0));
@@ -59,12 +102,22 @@ export function SettingsModal({ settings, onSave, onClose, notify }: Props) {
             <h3>Network</h3>
             <label className="field">
               <span>CORS proxy base URL</span>
-              <input
-                value={draft.corsProxy}
-                placeholder="https://your-proxy.example.com/ or https://proxy/?url={url}"
-                onChange={(e) => patch({ corsProxy: e.target.value })}
-                spellCheck={false}
-              />
+              <div className="proxy-row">
+                <input
+                  value={draft.corsProxy}
+                  placeholder="https://quizforge-relay.<subdomain>.workers.dev/?url={url}"
+                  onChange={(e) => patch({ corsProxy: e.target.value })}
+                  spellCheck={false}
+                />
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  onClick={() => void testProxy()}
+                  disabled={testing}
+                >
+                  {testing ? 'Testing…' : 'Test'}
+                </button>
+              </div>
             </label>
             <p className="hint">
               The browser cannot read most quiz APIs cross-origin. Deploy the one-time Cloudflare
