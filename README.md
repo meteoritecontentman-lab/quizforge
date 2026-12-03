@@ -1,6 +1,10 @@
 # QuizForge
 
+**Live:** <https://meteoritecontentman-lab.github.io/quizforge/>
+
 A pure-static, client-side quiz-platform automation suite for **Kahoot, Blooket, Quizlet, Gimkit, Quizizz, Nearpod and Mentimeter**. Built with Vite + React + TypeScript and deployable to GitHub Pages with no backend, database or build-time secrets.
+
+> **Live platforms need a one-time relay.** Browsers block the quiz APIs cross-origin, so the static page cannot read them directly. Deploy the included Cloudflare Worker once ([`relay/README.md`](relay/README.md)) and paste its URL into **Settings → CORS proxy**. Until then the app shows a **One-time setup** banner and refuses to spawn a failed pool.
 
 > **Use only on games you host or are explicitly authorised to test.** Automated traffic can violate platform terms of service, disrupt other players and get accounts or networks rate-limited. The lag machine sends real requests from your browser and has no stealth mode.
 
