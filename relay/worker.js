@@ -24,10 +24,9 @@ function allowed(hostname) {
 }
 
 function corsHeaders(request) {
-  const origin = request.headers.get('Origin') || '*';
-  return {
-    'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Credentials': 'true',
+  const origin = request.headers.get('Origin');
+  const headers = {
+    'Access-Control-Allow-Origin': origin || '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers':
       request.headers.get('Access-Control-Request-Headers') ||
@@ -36,6 +35,8 @@ function corsHeaders(request) {
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
+  if (origin) headers['Access-Control-Allow-Credentials'] = 'true';
+  return headers;
 }
 
 function error(request, status, message) {
