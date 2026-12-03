@@ -1,0 +1,5 @@
+# Root config so the one-click "Deploy to Cloudflare" button finds the Worker.
+# The app build ignores this file.
+name = "quizforge-relay"
+main = "relay/worker.js"
+compatibility_date = "2026-01-01"

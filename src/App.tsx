@@ -263,7 +263,7 @@ export default function App() {
             <div className="setup-actions">
               <a
                 className="btn ghost small"
-                href="https://deploy.workers.cloudflare.com/?url=https://github.com/meteoritecontentman-lab/quizforge/tree/main/relay"
+                href="https://deploy.workers.cloudflare.com/?url=https://github.com/meteoritecontentman-lab/quizforge"
                 target="_blank"
                 rel="noreferrer"
               >

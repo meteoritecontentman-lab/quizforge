@@ -1,6 +1,6 @@
 # QuizForge relay (optional, one-time deploy)
 
-[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/meteoritecontentman-lab/quizforge/tree/main/relay)
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/meteoritecontentman-lab/quizforge)
 
 GitHub Pages is static, so the browser talks to quiz APIs directly. Those APIs
 do not send CORS headers, and Kahoot does not expose `x-kahoot-session-token` to
