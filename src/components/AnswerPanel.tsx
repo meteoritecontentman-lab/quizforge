@@ -111,51 +111,56 @@ export function AnswerPanel({ engine, snap, adapter, cfg, setCfg, notify }: Prop
         </span>
       </div>
 
-      <div className="controls-row">
-        <label className="field">
-          <span>Auto-answer</span>
-          <select
-            value={cfg.answerMode}
-            onChange={(e) =>
-              setCfg((c) => ({ ...c, answerMode: e.target.value as AnswerMode }))
-            }
-          >
-            {MODES.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field narrow">
-          <span>Answer min (ms)</span>
-          <input
-            type="number"
-            min={0}
-            step={50}
-            value={cfg.answerDelayMin}
-            onChange={(e) => setCfg((c) => ({ ...c, answerDelayMin: Number(e.target.value) || 0 }))}
-          />
-        </label>
-        <label className="field narrow">
-          <span>Answer max (ms)</span>
-          <input
-            type="number"
-            min={0}
-            step={50}
-            value={cfg.answerDelayMax}
-            onChange={(e) => setCfg((c) => ({ ...c, answerDelayMax: Number(e.target.value) || 0 }))}
-          />
-        </label>
-      </div>
+      <details className="join-options">
+        <summary>
+          Answer options <span className="hint">· behaviour and timing</span>
+        </summary>
+        <div className="controls-row answer-options-row">
+          <label className="field">
+            <span>Auto-answer</span>
+            <select
+              value={cfg.answerMode}
+              onChange={(e) =>
+                setCfg((c) => ({ ...c, answerMode: e.target.value as AnswerMode }))
+              }
+            >
+              {MODES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field narrow">
+            <span>Answer min (ms)</span>
+            <input
+              type="number"
+              min={0}
+              step={50}
+              value={cfg.answerDelayMin}
+              onChange={(e) => setCfg((c) => ({ ...c, answerDelayMin: Number(e.target.value) || 0 }))}
+            />
+          </label>
+          <label className="field narrow">
+            <span>Answer max (ms)</span>
+            <input
+              type="number"
+              min={0}
+              step={50}
+              value={cfg.answerDelayMax}
+              onChange={(e) => setCfg((c) => ({ ...c, answerDelayMax: Number(e.target.value) || 0 }))}
+            />
+          </label>
+        </div>
 
-      {!adapter.caps.autoAnswer && (
-        <p className="hint">
-          {canBroadcast
-            ? `Automatic answering is unavailable for ${adapter.name} in this build. Use “Send to all bots” below for a manual broadcast.`
-            : `${adapter.name} has no live answer route in this build (the answer key and active slide stay server-side), so both automatic and manual answering are unavailable.`}
-        </p>
-      )}
+        {!adapter.caps.autoAnswer && (
+          <p className="hint answer-options-hint">
+            {canBroadcast
+              ? `Automatic answering is unavailable for ${adapter.name} in this build. Use “Send to all bots” below for a manual broadcast.`
+              : `${adapter.name} has no live answer route in this build (the answer key and active slide stay server-side), so both automatic and manual answering are unavailable.`}
+          </p>
+        )}
+      </details>
 
       <div className="q-list">
         {questions.length === 0 && (

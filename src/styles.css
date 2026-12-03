@@ -461,6 +461,16 @@ kbd {
   margin: 0;
 }
 
+.answer-options-row {
+  padding: 0 14px 10px;
+  margin: 0;
+}
+
+.answer-options-hint {
+  padding: 0 14px 14px;
+  margin: 0;
+}
+
 /* ---------- generic panel + controls ---------- */
 
 .panel {
