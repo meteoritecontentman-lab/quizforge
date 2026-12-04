@@ -5,8 +5,12 @@
 // WebSocket. This Worker forwards HTTP requests (including that header) and
 // proxies the WebSocket upgrade for Kahoot/Gimkit.
 //
-// Usage:  https://<worker>/?url=<encoded target URL>
-// Deploy: see relay/README.md
+// Accepted forms:
+//   https://<worker>/?url=<encoded target URL>       (template style)
+//   https://<worker>/https://kahoot.it/reserve/...   (prefix style)
+//
+// The Worker only answers the GitHub Pages origin and local dev origins, and
+// only proxies the quiz hosts below. Deploy: see relay/README.md
 
 const ALLOWED_SUFFIXES = [
   'kahoot.it',
@@ -19,8 +23,23 @@ const ALLOWED_SUFFIXES = [
   'mentimeter.com',
 ];
 
-function allowed(hostname) {
+const ALLOWED_ORIGINS = new Set([
+  'https://meteoritecontentman-lab.github.io',
+  'http://localhost:4173',
+  'http://localhost:5173',
+  'http://127.0.0.1:4173',
+  'http://127.0.0.1:5173',
+]);
+
+function allowedHost(hostname) {
   return ALLOWED_SUFFIXES.some((s) => hostname === s || hostname.endsWith(`.${s}`));
+}
+
+function allowedOrigin(request) {
+  const origin = request.headers.get('Origin');
+  // No Origin means a non-browser client (curl, a server). The host allowlist
+  // still applies; a browser Origin must be one of ours.
+  return !origin || ALLOWED_ORIGINS.has(origin);
 }
 
 function corsHeaders(request) {
@@ -46,14 +65,44 @@ function error(request, status, message) {
   });
 }
 
+function targetFrom(requestUrl) {
+  const queryTarget = requestUrl.searchParams.get('url');
+  if (queryTarget) return queryTarget;
+
+  // Prefix style: /https://host/path?query — the Worker's own query string is
+  // actually the target's query string, so append it back.
+  const raw = requestUrl.pathname.replace(/^\/+/, '');
+  if (!raw) return '';
+  const withQuery = raw + requestUrl.search;
+  try {
+    return decodeURIComponent(withQuery);
+  } catch {
+    return withQuery;
+  }
+}
+
 export default {
   async fetch(request) {
+    if (!allowedOrigin(request)) {
+      return error(request, 403, 'origin not allowed');
+    }
+
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(request) });
     }
 
-    const target = new URL(request.url).searchParams.get('url');
-    if (!target) return error(request, 400, 'missing ?url= parameter');
+    const requestUrl = new URL(request.url);
+
+    // A plain visit to the Worker root is a health check, not a proxy call.
+    if (requestUrl.pathname === '/' && !requestUrl.searchParams.get('url')) {
+      return new Response('QuizForge relay is running. Use /?url=<encoded target>.', {
+        status: 200,
+        headers: { 'content-type': 'text/plain', ...corsHeaders(request) },
+      });
+    }
+
+    const target = targetFrom(requestUrl);
+    if (!target) return error(request, 400, 'missing target URL');
 
     let targetUrl;
     try {
@@ -64,7 +113,7 @@ export default {
     if (targetUrl.protocol !== 'https:' && targetUrl.protocol !== 'http:') {
       return error(request, 400, 'target must be http(s)');
     }
-    if (!allowed(targetUrl.hostname)) {
+    if (!allowedHost(targetUrl.hostname)) {
       return error(request, 403, `host not allowed: ${targetUrl.hostname}`);
     }
 

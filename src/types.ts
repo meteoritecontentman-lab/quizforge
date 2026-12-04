@@ -117,8 +117,14 @@ export interface AppSettings {
 
 export const HARD_BOT_LIMIT = 500;
 
+// Optional build-time relay. Set VITE_RELAY_URL in the build environment (or a
+// GitHub Actions secret) to preconfigure every browser. This is baked into the
+// public JS bundle, so it is not a secret; the Worker's origin lock is what
+// keeps other sites from using it.
+const BUILT_IN_RELAY = (import.meta.env.VITE_RELAY_URL ?? '').trim();
+
 export const DEFAULT_SETTINGS: AppSettings = {
-  corsProxy: '',
+  corsProxy: BUILT_IN_RELAY,
   defaultJoinDelayMin: 60,
   defaultJoinDelayMax: 320,
   defaultAnswerDelayMin: 400,

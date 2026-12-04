@@ -34,6 +34,7 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: 'true'
+          VITE_RELAY_URL: ${{ secrets.VITE_RELAY_URL }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

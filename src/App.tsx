@@ -65,6 +65,7 @@ export default function App() {
   const [pins, setPins] = useState<Record<PlatformId, string>>(() => buildRecord(() => ''));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [relayDown, setRelayDown] = useState<string | null>(null);
 
   const enginesRef = useRef<Map<PlatformId, BotEngine> | null>(null);
   if (!enginesRef.current) {
@@ -94,6 +95,37 @@ export default function App() {
       /* storage unavailable — settings stay in memory */
     }
   }, [settings]);
+
+  // One health check per proxy change. A dead relay should say so, not just
+  // fail every platform with an opaque network error.
+  useEffect(() => {
+    const proxy = settings.corsProxy.trim();
+    if (!proxy) {
+      setRelayDown(null);
+      return;
+    }
+    const target = 'https://hub.nearpod.com/session/ZZZZZ';
+    const url = proxy.includes('{url}')
+      ? proxy.replace('{url}', encodeURIComponent(target))
+      : `${proxy.replace(/\/+$/, '')}/${target}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    fetch(url, { signal: controller.signal, credentials: 'include' })
+      .then(async (res) => {
+        const text = await res.text();
+        const json = JSON.parse(text) as { error_code?: number };
+        if (typeof json.error_code !== 'number') throw new Error('unexpected relay response');
+        setRelayDown(null);
+      })
+      .catch(() => {
+        setRelayDown('Redeploy the Worker or update Settings → CORS proxy.');
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [settings.corsProxy]);
 
   useEffect(() => {
     for (const e of engines.values()) e.setPacketLogging(settings.packetLogging);
@@ -254,11 +286,19 @@ export default function App() {
       )}
 
       <main className="app-main">
-        {!settings.corsProxy.trim() && (
-          <div className="setup-banner">
+        {(!settings.corsProxy.trim() || relayDown) && (
+          <div className={`setup-banner ${relayDown ? 'setup-banner-error' : ''}`}>
             <div>
-              <strong>One-time setup:</strong> live quizzes need a CORS relay. Deploy the included
-              Worker once, then paste its URL here.
+              {relayDown ? (
+                <>
+                  <strong>Relay unreachable.</strong> {relayDown}
+                </>
+              ) : (
+                <>
+                  <strong>One-time setup:</strong> live quizzes need a CORS relay. Deploy the
+                  included Worker once, then paste its URL here.
+                </>
+              )}
             </div>
             <div className="setup-actions">
               <a

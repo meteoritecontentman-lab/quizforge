@@ -72,14 +72,30 @@ https://quizforge-relay.<your-subdomain>.workers.dev/?url={url}
 
 The app supports two proxy styles:
 
-- **Template style (required for WebSockets):** `https://proxy.example/?url={url}` → the target is URL-encoded into the template.
+- **Template style:** `https://proxy.example/?url={url}` → the target is URL-encoded into the template.
 - **Prefix style:** `https://proxy.example/` → requests become `https://proxy.example/https://kahoot.it/...`
+
+The included Worker accepts both.
+
+### Preconfigure the relay without putting it in the repo
+
+Set the repository secret `VITE_RELAY_URL` to the Worker URL:
+
+```bash
+gh secret set VITE_RELAY_URL --body 'https://<worker>.workers.dev/?url={url}'
+```
+
+The build reads it and every fresh browser starts with the proxy configured. The
+secret is not in the source tree, but the URL is still baked into the public JS
+bundle — a browser must know it. The Worker's origin lock is what stops other
+sites from using it; a determined script can still copy the URL, so keep
+Cloudflare-side rate limits in mind.
 
 For **Kahoot** the proxy must also forward the `x-kahoot-session-token` response header (otherwise the live token cannot be read). The included Worker exposes that header.
 
 For **Gimkit** the proxy must allow the `gimkit.com` REST calls. The included Worker also proxies the Blueboat WebSocket and rewrites `Origin` to the target host.
 
-WebSockets are routed through the same `{url}` template (`wss://` is sent as `https://` and the relay performs the 101 upgrade). Prefix-style proxies cannot carry a WebSocket target, so they are used for HTTP only.
+WebSockets are routed through the same proxy (`wss://` is sent as `https://` and the relay performs the 101 upgrade). Both template and prefix forms work with the included Worker; a generic prefix proxy that cannot upgrade will not carry WebSockets.
 
 ---
 
