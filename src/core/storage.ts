@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, HARD_BOT_LIMIT, type AppSettings } from '../types';
 const SETTINGS_KEY = 'quizforge.settings.v1';
 const NAMES_KEY = 'quizforge.names.v1';
 const PINS_KEY = 'quizforge.pins.v1';
+const RELAY_MIGRATED_KEY = 'quizforge.relayDefault.v1';
 
 function num(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : Number(value);
@@ -56,7 +57,17 @@ export function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    return sanitize(JSON.parse(raw) as Partial<AppSettings>);
+    const merged = sanitize(JSON.parse(raw) as Partial<AppSettings>);
+    // One-time migration: builds before the baked relay stored corsProxy ''.
+    // Adopt the built-in relay once; a later explicit clear stays cleared.
+    if (!localStorage.getItem(RELAY_MIGRATED_KEY)) {
+      if (DEFAULT_SETTINGS.corsProxy && !merged.corsProxy.trim()) {
+        merged.corsProxy = DEFAULT_SETTINGS.corsProxy;
+      }
+      localStorage.setItem(RELAY_MIGRATED_KEY, '1');
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
+    }
+    return merged;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
