@@ -3,6 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // A cached index.html can point at a hashed asset from an older deploy.
+      // When that asset 404s, fetch the current HTML once instead of showing a
+      // broken page. GitHub Pages replaces the artifact, so old hashes vanish.
+      (() => {
+        const key = 'qf-asset-reload';
+        let stored = false;
+        try {
+          stored = !!sessionStorage.getItem(key);
+        } catch {
+          /* storage blocked */
+        }
+        window.addEventListener(
+          'error',
+          (event) => {
+            const el = event.target;
+            if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+            if (stored) return;
+            stored = true;
+            try {
+              sessionStorage.setItem(key, '1');
+            } catch {
+              /* ignore */
+            }
+            const url = new URL(location.href);
+            url.searchParams.set('v', Date.now().toString());
+            location.replace(url.toString());
+          },
+          true,
+        );
+        window.addEventListener('load', () => {
+          setTimeout(() => {
+            stored = false;
+            try {
+              sessionStorage.removeItem(key);
+            } catch {
+              /* ignore */
+            }
+          }, 30000);
+        });
+      })();
+    </script>
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a0d12" />
     <meta
